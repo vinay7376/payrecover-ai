@@ -1,0 +1,12 @@
+{
+  "name": "payrecover-ai",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "concurrently \"pnpm --dir server dev\" \"pnpm --dir client dev\"",
+    "seed": "pnpm --dir server seed",
+    "test": "pnpm --dir server test",
+    "build": "pnpm --dir client build"
+  },
+  "devDependencies": { "concurrently": "^9.1.2" }
+}
