@@ -1,7 +1,9 @@
 packages:
   - server
   - client
+
 overrides:
   whatwg-url: 13.0.0
+
 allowBuilds:
-  esbuild: set this to true or false
+  esbuild: true

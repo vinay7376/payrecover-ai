@@ -8,5 +8,7 @@
     "test": "pnpm --dir server test",
     "build": "pnpm --dir client build"
   },
-  "devDependencies": { "concurrently": "^9.1.2" }
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
 }

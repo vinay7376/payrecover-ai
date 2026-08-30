@@ -38,11 +38,10 @@ Idempotency uses `transactionId:action:attemptNumber`; duplicate submissions do 
 
 ## Quick start
 
-Prerequisites: Node.js 20+ with pnpm, and Docker (or a local MongoDB 7+).
+Prerequisites: Node.js 20+ with pnpm and a local MongoDB 7+ service.
 
 ```bash
 copy .env.example server\.env
-docker compose up -d
 pnpm install
 pnpm seed
 pnpm dev
@@ -50,19 +49,19 @@ pnpm dev
 
 Open `http://localhost:5173`. The backend is at `http://localhost:4000`; `GET /health` confirms connectivity.
 
-If Docker is unavailable, set `MONGODB_URI` in `server/.env` to a running MongoDB instance. No real payments, Razorpay credentials, or card data are used.
+Ensure the local MongoDB service is running, then set `MONGODB_URI` in `server/.env` if it differs from the default. No real payments, Razorpay credentials, or card data are used.
 
 ## Environment variables
 
-| Variable | Purpose | Default |
-|---|---|---|
-| `MONGODB_URI` | Mongo connection | `mongodb://127.0.0.1:27017/payrecover_ai` |
-| `PORT` | API port | `4000` |
-| `OPENAI_API_KEY` | Optional real AI provider key | unset |
-| `OPENAI_MODEL` | OpenAI JSON-capable model | `gpt-4.1-mini` |
-| `MAX_RETRIES` | Retry hard limit | `2` |
-| `HIGH_VALUE_THRESHOLD` | Human review threshold (INR) | `10000` |
-| `AI_CONFIDENCE_THRESHOLD` | Minimum permitted confidence | `0.65` |
+| Variable                  | Purpose                       | Default                                   |
+| ------------------------- | ----------------------------- | ----------------------------------------- |
+| `MONGODB_URI`             | Mongo connection              | `mongodb://127.0.0.1:27017/payrecover_ai` |
+| `PORT`                    | API port                      | `4000`                                    |
+| `OPENAI_API_KEY`          | Optional real AI provider key | unset                                     |
+| `OPENAI_MODEL`            | OpenAI JSON-capable model     | `gpt-4.1-mini`                            |
+| `MAX_RETRIES`             | Retry hard limit              | `2`                                       |
+| `HIGH_VALUE_THRESHOLD`    | Human review threshold (INR)  | `10000`                                   |
+| `AI_CONFIDENCE_THRESHOLD` | Minimum permitted confidence  | `0.65`                                    |
 
 With `OPENAI_API_KEY`, the system calls OpenAI and validates the strict JSON with Zod. Without it, a clearly marked deterministic fallback decision engine is used so the demo remains runnable. Invalid/timeout AI output falls back safely and is audited.
 
