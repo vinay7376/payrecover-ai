@@ -28,6 +28,16 @@ flowchart LR
   H --> L
 ```
 
+## Dashboard preview
+
+The dashboard shows batch-wide revenue metrics, the recovery funnel, action distribution, and safety controls.
+
+![PayRecover AI dashboard overview](docs/images/dashboard-overview.png)
+
+The recovery-case table makes it easy to inspect recovery status and open an individual transaction's decision and audit timeline.
+
+![PayRecover AI recovery cases](docs/images/recovery-cases.png)
+
 ## Safety & guardrails
 
 The AI only recommends an action and explanation. It cannot access payment execution directly. The deterministic policy engine enforces retry limits, expiry, opt-out, transaction recovery state, high-value escalation, confidence thresholds and duplicate-action prevention. Every decision and blocked action is logged.
