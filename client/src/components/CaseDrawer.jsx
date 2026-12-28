@@ -9,6 +9,7 @@ import {
   Clock,
   Send,
   Ban,
+  BookOpen,
 } from "lucide-react";
 import { StatusPill } from "./Icons.jsx";
 import { formatINR, humanize, shortTime } from "../lib/format.js";
@@ -135,6 +136,48 @@ export function CaseDrawer({
                 >
                   <Ban size={14} /> Stop
                 </button>
+              </div>
+            </section>
+          )}
+
+          {latestDecision?.citations?.length > 0 && (
+            <section className="drawer-section">
+              <div className="section-row-head">
+                <h4 className="with-icon">
+                  <BookOpen size={15} className="indigo-icon" />
+                  Grounded RAG citations
+                </h4>
+                <span className="pill pill-pending">
+                  {latestDecision.ragMode === "OPENAI_EMBEDDINGS"
+                    ? "OpenAI Embeddings"
+                    : "TF-IDF KB"}
+                </span>
+              </div>
+              {latestDecision.similarCases?.similarCount > 0 && (
+                <div className="rag-evidence">
+                  <span>Historical evidence:</span>
+                  <strong className="mono">
+                    {latestDecision.similarCases.recoveredCount}/
+                    {latestDecision.similarCases.similarCount} similar cases recovered (
+                    {Math.round((latestDecision.similarCases.recoveryRate || 0) * 100)}%)
+                  </strong>
+                </div>
+              )}
+              <div className="citation-list">
+                {latestDecision.citations.map((c) => (
+                  <div className="citation-card" key={c.id}>
+                    <div className="citation-top">
+                      <div>
+                        <span className="mono citation-id">{c.id}</span>
+                        <strong>{c.title}</strong>
+                      </div>
+                      <span className="citation-score mono">
+                        {Math.round((c.score || 0) * 100)}% match
+                      </span>
+                    </div>
+                    <p>{c.snippet}</p>
+                  </div>
+                ))}
               </div>
             </section>
           )}

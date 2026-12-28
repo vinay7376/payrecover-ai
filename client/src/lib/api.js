@@ -57,5 +57,11 @@ export const api = {
     const q = qs.toString();
     return request(`${API}/audit${q ? `?${q}` : ""}`);
   },
+  ragPlaybooks: () => request(`${API}/rag/playbooks`),
+  ragQuery: (payload) =>
+    request(`${API}/rag/query`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
   reseed: () => request(`${API}/seed`, { method: "POST" }),
 };

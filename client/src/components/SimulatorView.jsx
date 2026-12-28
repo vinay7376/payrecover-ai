@@ -229,11 +229,29 @@ export function SimulatorView({ onSimulate, onOpenCase, busy }) {
               </div>
               {lastResult.outcome && (
                 <>
+                  {lastResult.outcome.decision.citations?.length > 0 && (
+                    <div className="trace-step">
+                      <CheckCircle2 size={15} className="indigo-icon" />
+                      <div>
+                        <strong>
+                          2. RAG retrieved ({lastResult.outcome.decision.ragMode === "OPENAI_EMBEDDINGS" ? "Embeddings" : "TF-IDF"})
+                        </strong>
+                        <span>
+                          {lastResult.outcome.decision.citations
+                            .map((c) => c.id)
+                            .join(", ")}
+                          {lastResult.outcome.decision.similarCases?.similarCount > 0
+                            ? ` · ${lastResult.outcome.decision.similarCases.recoveredCount}/${lastResult.outcome.decision.similarCases.similarCount} similar recovered`
+                            : ""}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                   <div className="trace-step">
                     <CheckCircle2 size={15} className="indigo-icon" />
                     <div>
                       <strong>
-                        2. Diagnosed ({lastResult.outcome.decision.source})
+                        3. Diagnosed ({lastResult.outcome.decision.source})
                       </strong>
                       <span>
                         Recommended{" "}
@@ -250,7 +268,7 @@ export function SimulatorView({ onSimulate, onOpenCase, busy }) {
                     )}
                     <div>
                       <strong>
-                        3. Policy {lastResult.outcome.policy.decision}
+                        4. Policy {lastResult.outcome.policy.decision}
                       </strong>
                       <span>{humanize(lastResult.outcome.policy.reason)}</span>
                     </div>
@@ -258,7 +276,7 @@ export function SimulatorView({ onSimulate, onOpenCase, busy }) {
                   <div className="trace-step">
                     <CheckCircle2 size={15} className="emerald-icon" />
                     <div>
-                      <strong>4. Final action: {lastResult.outcome.action}</strong>
+                      <strong>5. Final action: {lastResult.outcome.action}</strong>
                       <span>
                         Result: {lastResult.outcome.result}
                         {lastResult.outcome.recovered > 0

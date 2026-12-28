@@ -9,7 +9,7 @@
 Online merchants lose substantial revenue to transient bank timeouts, gateway drops, insufficient funds, failed subscription mandates, and abandoned checkouts. Manual follow-up is slow, while blind automated retries trigger duplicate charges, upset opted-out customers, or exceed retry limits.
 
 **PayRecover AI** separates **recommendation** from **execution**:
-- An AI diagnosis engine (OpenAI structured JSON with a deterministic fallback) recommends the best action, channel, retry window, and confidence score.
+- An **LLM + RAG engine** retrieves relevant payment-recovery playbooks (11 curated compliance, risk, and rail docs) plus real historical recovery stats from MongoDB, and injects them into OpenAI (`gpt-4.1-mini` / `text-embedding-3-small`) — with a zero-key **TF-IDF hybrid fallback** so it runs 100% locally without API keys.
 - A deterministic **policy & guardrail engine** evaluates **8 explicit rules** before any action can run.
 - High-value, max-retry, and low-confidence cases are routed to a **Human Review Queue**, where ops reviewers approve retries, send payment links, or stop outreach with an audited note.
 - Every event is recorded in an **immutable audit trail** attributed to `AI`, `POLICY_ENGINE`, `SYSTEM`, or `USER`.
@@ -101,6 +101,8 @@ Run `pnpm seed` (or click **Reset demo** in the console) to load 110 synthetic I
 - `POST /api/recovery/process/:transactionId` (alias: `/execute/:transactionId`) — Run atomic, policy-checked recovery
 - `POST /api/recovery/process-batch` — Process all eligible unrecovered transactions
 - `POST /api/recovery/review/:transactionId` — Resolve escalated cases as actor `USER`
+- `GET /api/rag/playbooks` — List all 11 curated recovery playbooks and active retrieval mode
+- `POST /api/rag/query` — Run a live RAG retrieval query against playbooks and historical outcomes
 - `GET /api/audit` & `GET /api/audit/:transactionId` — Global and per-transaction audit trail
 - `POST /api/seed` — Reset and re-seed the 110-record synthetic dataset
 
@@ -111,7 +113,7 @@ pnpm test
 pnpm build
 ```
 
-The backend Node test suite (`server/test/`) includes **19 unit tests** covering Zod decision schema validation, fallback rules, smart recovery strategy, all 8 policy guardrails, and deterministic simulator outcomes.
+The backend Node test suite (`server/test/`) includes **25 unit tests** covering Zod decision schema validation, fallback rules, smart recovery strategy, TF-IDF RAG retrieval & cosine similarity, all 8 policy guardrails, and deterministic simulator outcomes.
 
 ## Project Structure
 
