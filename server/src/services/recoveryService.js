@@ -16,6 +16,13 @@ export async function analyze(transactionId) {
   const t = await Transaction.findOne({ transactionId });
   if (!t) throw httpError("Transaction not found", 404);
   const d = await diagnose(t.toObject());
+  if (d.citations?.length) {
+    await audit(transactionId, "RAG_CONTEXT_RETRIEVED", "SYSTEM", {
+      mode: d.ragMode,
+      playbooks: d.citations.map((c) => c.id),
+      similarRecovered: `${d.similarCases?.recoveredCount || 0}/${d.similarCases?.similarCount || 0}`,
+    });
+  }
   const decision = await RecoveryDecision.create({
     transactionId,
     diagnosis: d.diagnosis,
@@ -27,6 +34,9 @@ export async function analyze(transactionId) {
     optimalRetryWindow: d.optimalRetryWindow,
     estimatedRecoveryProbability: d.estimatedRecoveryProbability,
     source: d.source,
+    ragMode: d.ragMode,
+    citations: d.citations || [],
+    similarCases: d.similarCases,
   });
 
   await Transaction.updateOne(

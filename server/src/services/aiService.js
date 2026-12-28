@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { env } from "../config/env.js";
+import { retrieveContext } from "./ragService.js";
 
 export const actions = [
   "RETRY_PAYMENT",
@@ -72,7 +73,7 @@ export function buildRecoveryStrategy(t, recommendedAction) {
   };
 }
 
-export function fallbackDecision(t, error = "AI not configured") {
+export function fallbackDecision(t, error = "AI not configured", ragContext = null) {
   let recommended_action = "SEND_PAYMENT_LINK";
   let diagnosis = "payment_recovery_required";
   let confidence = 0.74;
@@ -127,32 +128,50 @@ export function fallbackDecision(t, error = "AI not configured") {
     explanation = "Recurring mandate charge failed; send one-click renewal link to prevent churn.";
   }
 
+  const primaryCitation = ragContext?.playbooks?.[0];
+  const citationNote = primaryCitation ? ` Cited: ${primaryCitation.id}.` : "";
   const strategy = buildRecoveryStrategy(t, recommended_action);
+
   return {
     diagnosis,
     revenue_at_risk: t.amount,
     recommended_action,
-    reason: `${explanation} (${error}).`,
+    reason: `${explanation}${citationNote} (${error}).`,
     confidence,
     risk_level,
     max_retries: env.maxRetries,
     source: "FALLBACK",
+    ragMode: ragContext?.mode || "TF_IDF_HYBRID",
+    citations: ragContext?.playbooks || [],
+    similarCases: ragContext?.similarCases || {
+      similarCount: 0,
+      recoveredCount: 0,
+      recoveryRate: 0,
+      sampleIds: [],
+    },
     ...strategy,
   };
 }
 
 export async function diagnose(t) {
-  if (!env.openaiKey) return fallbackDecision(t);
+  const ragContext = await retrieveContext(t, { topK: 3, includeSimilar: true });
+
+  if (!env.openaiKey) return fallbackDecision(t, "AI not configured", ragContext);
   try {
     const { default: OpenAI } = await import("openai");
     const client = new OpenAI({ apiKey: env.openaiKey });
+    const playbookBlock = ragContext.playbooks
+      .map((p) => `[${p.id}] ${p.title} (${p.category}): ${p.snippet}`)
+      .join("\n");
+    const historyBlock = `Similar historical cases with ${t.failureReason}: ${ragContext.similarCases.recoveredCount}/${ragContext.similarCases.similarCount} recovered (${Math.round(ragContext.similarCases.recoveryRate * 100)}%).`;
+
     const response = await client.chat.completions.create({
       model: env.openaiModel,
       response_format: { type: "json_object" },
       messages: [
         {
           role: "system",
-          content: `Return ONLY valid JSON matching: diagnosis, revenue_at_risk, recommended_action (${actions.join("|")}), reason, confidence (0-1), risk_level (LOW|MEDIUM|HIGH), max_retries (0-5). Recommend only; never claim execution.`,
+          content: `You are PayRecover AI. Use the retrieved recovery playbooks and historical outcomes below to ground your recommendation. Return ONLY valid JSON matching: diagnosis, revenue_at_risk, recommended_action (${actions.join("|")}), reason (cite relevant playbook IDs like PB_UPI_TIMEOUT), confidence (0-1), risk_level (LOW|MEDIUM|HIGH), max_retries (0-5). Recommend only; never claim execution.\n\nRETRIEVED PLAYBOOKS:\n${playbookBlock}\n\nHISTORICAL EVIDENCE:\n${historyBlock}`,
         },
         { role: "user", content: JSON.stringify(t) },
       ],
@@ -165,12 +184,16 @@ export async function diagnose(t) {
     return {
       ...parsed,
       source: "AI",
+      ragMode: ragContext.mode,
+      citations: ragContext.playbooks,
+      similarCases: ragContext.similarCases,
       ...strategy,
     };
   } catch (e) {
     return fallbackDecision(
       t,
       `AI unavailable/invalid: ${String(e.message || "unknown").slice(0, 90)}`,
+      ragContext,
     );
   }
 }

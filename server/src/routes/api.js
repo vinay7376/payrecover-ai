@@ -12,6 +12,7 @@ import {
   reviewEscalation,
 } from "../services/recoveryService.js";
 import { getActivePolicyConfig } from "../services/policyEngine.js";
+import { listPlaybooks, retrieveContext } from "../services/ragService.js";
 import { audit } from "../services/auditService.js";
 import { seed } from "../seed/seed.js";
 
@@ -49,6 +50,39 @@ const reviewSchema = z.object({
 
 api.get("/config", (_req, res) => {
   res.json(getActivePolicyConfig());
+});
+
+api.get("/rag/playbooks", (_req, res) => {
+  res.json({
+    mode: getActivePolicyConfig().aiMode === "OPENAI" ? "OPENAI_EMBEDDINGS" : "TF_IDF_HYBRID",
+    playbooks: listPlaybooks(),
+  });
+});
+
+api.post("/rag/query", async (req, res, next) => {
+  try {
+    const querySchema = z.object({
+      query: z.string().min(2).max(240),
+      failureReason: z.string().optional(),
+      paymentMethod: z.string().optional(),
+      topK: z.number().int().min(1).max(6).optional().default(3),
+    });
+    const body = querySchema.parse(req.body);
+    const context = await retrieveContext(
+      {
+        transactionId: "QUERY_ONLY",
+        failureReason: body.failureReason || "",
+        paymentMethod: body.paymentMethod || "",
+        scenario: body.query,
+        amount: 0,
+        retryCount: 0,
+      },
+      { topK: body.topK, includeSimilar: Boolean(body.failureReason) },
+    );
+    res.json(context);
+  } catch (e) {
+    next(e);
+  }
 });
 
 api.get("/dashboard/summary", async (_req, res, next) => {

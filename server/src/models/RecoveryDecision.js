@@ -10,6 +10,18 @@ const policyCheckSchema = new mongoose.Schema(
   { _id: false },
 );
 
+const citationSchema = new mongoose.Schema(
+  {
+    id: String,
+    title: String,
+    category: String,
+    recommendedAction: String,
+    score: Number,
+    snippet: String,
+  },
+  { _id: false },
+);
+
 const schema = new mongoose.Schema(
   {
     transactionId: { type: String, index: true },
@@ -23,6 +35,14 @@ const schema = new mongoose.Schema(
     optimalRetryWindow: String,
     estimatedRecoveryProbability: Number,
     source: { type: String, enum: ["AI", "FALLBACK"], default: "FALLBACK" },
+    ragMode: { type: String, default: "TF_IDF_HYBRID" },
+    citations: { type: [citationSchema], default: [] },
+    similarCases: {
+      similarCount: { type: Number, default: 0 },
+      recoveredCount: { type: Number, default: 0 },
+      recoveryRate: { type: Number, default: 0 },
+      sampleIds: { type: [String], default: [] },
+    },
     policyDecision: String,
     policyReason: String,
     policyChecks: { type: [policyCheckSchema], default: [] },
