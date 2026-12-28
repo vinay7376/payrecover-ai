@@ -127,8 +127,8 @@ The backend Node test suite (`server/test/`) includes **25 unit tests** covering
 payrecover-ai/
 ├── client/src/
 │   ├── components/
-│   │   ├── AuditView.jsx        # Global audit trail & policy specs
-│   │   ├── CaseDrawer.jsx       # Slide-over case file + guardrail checklist
+│   │   ├── AuditView.jsx        # Global audit trail, policy specs & RAG KB search
+│   │   ├── CaseDrawer.jsx       # Case file, RAG citations & 8-rule checklist
 │   │   ├── CasesView.jsx        # Search, filter, sort, pagination, CSV export
 │   │   ├── Icons.jsx            # Brand mark & status pills
 │   │   ├── OverviewView.jsx     # Executive KPIs, Recharts & funnel
@@ -139,11 +139,12 @@ payrecover-ai/
 │   ├── App.jsx                  # Workspace shell & state
 │   └── styles.css               # Design tokens & responsive layout
 └── server/
+    ├── src/data/                # recoveryPlaybooks.js (11 curated playbooks)
     ├── src/models/              # Transaction, RecoveryDecision, RecoveryAction, AuditLog
-    ├── src/services/            # aiService, policyEngine, recoveryService, metricsService, paymentSimulator, auditService
+    ├── src/services/            # aiService, ragService, policyEngine, recoveryService, metricsService, paymentSimulator, auditService
     ├── src/routes/api.js        # Validated REST API routes
     ├── src/seed/seed.js         # 110 synthetic INR records + 6 demo cases
-    └── test/                    # 19 unit tests (node --test)
+    └── test/                    # 25 unit tests (node --test)
 ```
 
 ## Limitations & Production Roadmap
