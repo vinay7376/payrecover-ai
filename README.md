@@ -1,54 +1,56 @@
 # PayRecover AI
 
-PayRecover AI is a demo-ready revenue-recovery agent for Razorpay AI Buildathon Track 03. It turns failed payments, abandoned checkouts, and overdue invoices into a bounded recovery workflow—not a chatbot.
+**PayRecover AI** is a bounded revenue-recovery operations console built for **Razorpay AI Buildathon — Track 03**. Instead of wrapping a generic chatbot around payment errors, it implements a deterministic **Detect → Diagnose → Guardrail → Execute → Review → Audit** workflow over failed payments, abandoned checkouts, and overdue invoices.
 
-## Problem and solution
+![PayRecover AI Operations Console](docs/images/dashboard-overview.png)
 
-Payment failures leak revenue, while manual follow-up is slow and inconsistent. PayRecover implements **Detect → Diagnose → Decide → Execute → Measure → Audit** across a realistic batch of 110 synthetic INR transactions.
+## Why This Solves a Real-World Problem
 
-```mermaid
-flowchart TD
-  E[Payment / checkout events] --> D[Revenue risk detector]
-  D --> AI[AI diagnosis engine]
-  AI --> R[Structured recommendation]
-  R --> P[Policy / guardrail engine]
-  P --> O[Recovery orchestrator]
-  O --> A[Payment provider adapter / deterministic simulator]
-  A --> M[Metrics and immutable audit log]
-  M --> UI[React operations dashboard]
-```
+Online merchants lose substantial revenue to transient bank timeouts, gateway drops, insufficient funds, failed subscription mandates, and abandoned checkouts. Manual follow-up is slow, while blind automated retries trigger duplicate charges, upset opted-out customers, or exceed retry limits.
+
+**PayRecover AI** separates **recommendation** from **execution**:
+- An AI diagnosis engine (OpenAI structured JSON with a deterministic fallback) recommends the best action, channel, retry window, and confidence score.
+- A deterministic **policy & guardrail engine** evaluates **8 explicit rules** before any action can run.
+- High-value, max-retry, and low-confidence cases are routed to a **Human Review Queue**, where ops reviewers approve retries, send payment links, or stop outreach with an audited note.
+- Every event is recorded in an **immutable audit trail** attributed to `AI`, `POLICY_ENGINE`, `SYSTEM`, or `USER`.
 
 ```mermaid
 flowchart LR
-  A[AI or fallback decision] --> V[Zod schema validation]
-  V --> G{Guardrails}
-  G -->|Approved| X[Execute safe action]
-  G -->|Blocked| H[Escalate or stop]
-  X --> L[Audit every outcome]
-  H --> L
+  E[Payment / Checkout Events] --> D[Risk Detector]
+  D --> AI[AI / Fallback Diagnosis + Smart Strategy]
+  AI --> Z[Zod Schema Validation]
+  Z --> P{8-Rule Policy Engine}
+  P -->|Approved| X[Atomic Lock + Idempotent Executor]
+  P -->|Blocked| H[Human Review Queue or Stop]
+  H -->|Ops Override| X
+  X --> M[Metrics & Immutable Audit Log]
 ```
 
-## Dashboard preview
+## Key Features
 
-The dashboard shows batch-wide revenue metrics, the recovery funnel, action distribution, and safety controls.
+### Operations Console (Multi-View Workspace)
+- **Overview** — Live recovery progress banner, KPI strip, stacked **Revenue by Failure Reason** chart, unique-transaction **Recovery Funnel**, **Action Distribution** chart with payment-rail breakdown, and **Deterministic Guardrails** summary.
+- **Recovery Cases** — Full searchable, filterable (status, recovery state, payment rail, demo cases), sortable, paginated ledger of all transactions with **CSV export** and quick run actions.
+- **Human Review Queue** — Dedicated ops workflow to resolve `ESCALATE_TO_HUMAN` cases (Approve retry, Send payment link, or Stop) with optional operator notes audited under actor `USER`.
+- **Audit & Policy** — Global immutable audit log explorer filterable by actor (`AI`, `POLICY_ENGINE`, `SYSTEM`, `USER`) and transaction ID, paired with live active policy threshold specs.
+- **Live Event Simulator** — Ingest synthetic failed/abandoned/overdue payments with one-click presets and watch the live pipeline trace execute step by step.
+- **Slide-over Case File Drawer** — Displays customer history, smart recovery channel & window, **8-rule pass/fail guardrail checklist**, decision history, executed actions, and vertical audit timeline.
 
-![PayRecover AI dashboard overview](docs/images/dashboard-overview.png)
+### Safety & Guardrails
+| Rule | Protection |
+| --- | --- |
+| `ALREADY_RECOVERED` | Stops duplicate recovery on settled payments |
+| `CUSTOMER_OPTED_OUT` | Respects customer consent immediately |
+| `RECOVERY_WINDOW_EXPIRED` | Blocks outreach after configured expiry window |
+| `DUPLICATE_ACTION_PREVENTED` | Atomic `actionInFlight` lock + `txnId:action:attempt` idempotency key |
+| `HIGH_VALUE_REQUIRES_HUMAN` | Escalates amounts `>= ₹10,000` (configurable) to human ops |
+| `LOW_CONFIDENCE_ESCALATION` | Escalates AI recommendations below `0.65` confidence |
+| `MAX_RETRIES_REACHED` | Hard cap at `2` auto-retries (configurable) |
+| `PAYMENT_NOT_RETRY_ELIGIBLE` | Redirects non-retryable abandoned/overdue payments to payment links |
 
-The recovery-case table makes it easy to inspect recovery status and open an individual transaction's decision and audit timeline.
+## Quick Start
 
-![PayRecover AI recovery cases](docs/images/recovery-cases.png)
-
-## Safety & guardrails
-
-The AI only recommends an action and explanation. It cannot access payment execution directly. The deterministic policy engine enforces retry limits, expiry, opt-out, transaction recovery state, high-value escalation, confidence thresholds and duplicate-action prevention. Every decision and blocked action is logged.
-
-Supported actions: `RETRY_PAYMENT`, `SEND_PAYMENT_LINK`, `SEND_REMINDER`, `ALTERNATE_PAYMENT_METHOD`, `ESCALATE_TO_HUMAN`, and `STOP`.
-
-Idempotency uses `transactionId:action:attemptNumber`; duplicate submissions do not initiate another recovery.
-
-## Quick start
-
-Prerequisites: Node.js 20+ with pnpm and a local MongoDB 7+ service.
+Prerequisites: **Node.js 20+**, **pnpm**, and **MongoDB 7+** running locally.
 
 ```bash
 copy .env.example server\.env
@@ -57,61 +59,85 @@ pnpm seed
 pnpm dev
 ```
 
-Open `http://localhost:5173`. The backend is at `http://localhost:4000`; `GET /health` confirms connectivity.
+- **Frontend:** `http://localhost:5173`
+- **Backend API:** `http://localhost:4000`
+- **Health check:** `GET /health`
 
-Ensure the local MongoDB service is running, then set `MONGODB_URI` in `server/.env` if it differs from the default. No real payments, Razorpay credentials, or card data are used.
+> No real payments, card data, or Razorpay credentials are required. Without `OPENAI_API_KEY`, the app runs cleanly in clearly labeled **Deterministic Fallback** mode.
 
-## Environment variables
+## Environment Variables
 
-| Variable                  | Purpose                       | Default                                   |
-| ------------------------- | ----------------------------- | ----------------------------------------- |
-| `MONGODB_URI`             | Mongo connection              | `mongodb://127.0.0.1:27017/payrecover_ai` |
-| `PORT`                    | API port                      | `4000`                                    |
-| `OPENAI_API_KEY`          | Optional real AI provider key | unset                                     |
-| `OPENAI_MODEL`            | OpenAI JSON-capable model     | `gpt-4.1-mini`                            |
-| `MAX_RETRIES`             | Retry hard limit              | `2`                                       |
-| `HIGH_VALUE_THRESHOLD`    | Human review threshold (INR)  | `10000`                                   |
-| `AI_CONFIDENCE_THRESHOLD` | Minimum permitted confidence  | `0.65`                                    |
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `MONGODB_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/payrecover_ai` |
+| `PORT` | Backend API port | `4000` |
+| `CLIENT_ORIGIN` | Allowed frontend origin | `http://localhost:5173` |
+| `OPENAI_API_KEY` | Optional OpenAI key for live LLM diagnosis | unset |
+| `OPENAI_MODEL` | Structured JSON-capable model | `gpt-4.1-mini` |
+| `MAX_RETRIES` | Hard auto-retry cap | `2` |
+| `HIGH_VALUE_THRESHOLD` | Human escalation threshold (INR) | `10000` |
+| `AI_CONFIDENCE_THRESHOLD` | Minimum confidence for auto-execution | `0.65` |
 
-With `OPENAI_API_KEY`, the system calls OpenAI and validates the strict JSON with Zod. Without it, a clearly marked deterministic fallback decision engine is used so the demo remains runnable. Invalid/timeout AI output falls back safely and is audited.
+## Flagship Demo Cases
 
-## Dataset, execution and metrics
+Run `pnpm seed` (or click **Reset demo** in the console) to load 110 synthetic INR transactions including 6 deterministic demo cases:
 
-`pnpm seed` creates 110 deterministic records spanning temporary bank and gateway failures, insufficient funds, payment-method errors, abandonment, subscriptions, overdue invoices, repeated failures, recovered transactions and high-value payments.
+- `TXN_DEMO_RETRY_SUCCESS` — Bank timeout → approved retry → recovered ₹4,250
+- `TXN_DEMO_POLICY_BLOCK` — Already retried 2× → `MAX_RETRIES_REACHED` → escalated
+- `TXN_DEMO_HIGH_VALUE` — ₹24,500 gateway timeout → `HIGH_VALUE_REQUIRES_HUMAN` → Human Review Queue
+- `TXN_DEMO_AI_FALLBACK` — Insufficient funds → suggests alternate payment rail in `FALLBACK` mode
+- `TXN_DEMO_OPTED_OUT` — Customer opted out → `CUSTOMER_OPTED_OUT` → stopped safely
+- `TXN_DEMO_EXPIRED` — Past recovery window → `RECOVERY_WINDOW_EXPIRED` → stopped safely
 
-The dashboard’s amounts are computed from MongoDB transaction/action data. Revenue at risk is the sum of original amounts in the seeded recovery population. Recovered revenue is `sum(transaction.recoveredAmount)`. Recovery amount percentage is recovered revenue / revenue at risk; recovery rate is recovered transactions / total transactions.
+## API Endpoints
 
-Use **Process eligible batch** to process all eligible records. The recovery simulator deliberately returns deterministic `SUCCESS`, `RETRY_FAILED`, and `SENT`/`ESCALATED` results and can later be swapped for a Razorpay test-mode adapter.
+- `GET /health` — Service, database, and active AI mode status
+- `GET /api/config` — Active deterministic policy thresholds
+- `GET /api/dashboard/summary` & `GET /api/metrics` — Aggregated KPIs, failure-reason & payment-method breakdowns, guardrail counts, unique-transaction funnel
+- `GET /api/transactions` — Filterable & sortable list (`status`, `recoveryStatus`, `paymentMethod`, `search`, `demoOnly`, `sort`, `order`, `limit`)
+- `GET /api/transactions/:id` — Full case file (transaction, decisions, actions, audit trail)
+- `POST /api/transactions/simulate` — Ingest a synthetic payment event and optionally run the recovery pipeline
+- `POST /api/recovery/analyze/:transactionId` — Run diagnosis & smart strategy only
+- `POST /api/recovery/process/:transactionId` (alias: `/execute/:transactionId`) — Run atomic, policy-checked recovery
+- `POST /api/recovery/process-batch` — Process all eligible unrecovered transactions
+- `POST /api/recovery/review/:transactionId` — Resolve escalated cases as actor `USER`
+- `GET /api/audit` & `GET /api/audit/:transactionId` — Global and per-transaction audit trail
+- `POST /api/seed` — Reset and re-seed the 110-record synthetic dataset
 
-## API
-
-- `GET /api/dashboard/summary`, `GET /api/metrics`
-- `GET /api/transactions`, `GET /api/transactions/:id`
-- `POST /api/recovery/analyze/:transactionId`
-- `POST /api/recovery/process/:transactionId` (also `/execute/:transactionId`)
-- `POST /api/recovery/process-batch`
-- `GET /api/recovery/actions`, `GET /api/recovery/decisions`, `GET /api/audit/:transactionId`
-- `POST /api/seed`
-
-## Tests
+## Tests & Build
 
 ```bash
 pnpm test
+pnpm build
 ```
 
-The Node test suite contains 12 focused tests for retry authorization, retry limits, high-value and low-confidence escalation, duplicate protection, opt-out stop, structured AI validation, invalid/unsupported decisions and deterministic simulator outcomes.
+The backend Node test suite (`server/test/`) includes **19 unit tests** covering Zod decision schema validation, fallback rules, smart recovery strategy, all 8 policy guardrails, and deterministic simulator outcomes.
 
-## Five-minute demo
+## Project Structure
 
-1. Run seed and start the app. Explain the risk/recovered cards begin from actual stored data.
-2. Click **Process eligible batch**. Show metrics and the action/funnel distribution change from real records.
-3. Open `TXN_DEMO_RETRY_SUCCESS`: bank timeout → fallback/AI diagnosis → approved retry → deterministic success → recovered amount and audit trail.
-4. Open `TXN_DEMO_POLICY_BLOCK`: AI recommends retry but retry count is already 2 → `MAX_RETRIES_REACHED` → policy blocks it → final action escalates to a human.
-5. Open `TXN_DEMO_HIGH_VALUE`: risk is high-value and is routed to human review.
-6. Open `TXN_DEMO_AI_FALLBACK`: with no API key it visibly records `FALLBACK` source, proving safe degraded behavior rather than fake AI.
+```text
+payrecover-ai/
+├── client/src/
+│   ├── components/
+│   │   ├── AuditView.jsx        # Global audit trail & policy specs
+│   │   ├── CaseDrawer.jsx       # Slide-over case file + guardrail checklist
+│   │   ├── CasesView.jsx        # Search, filter, sort, pagination, CSV export
+│   │   ├── Icons.jsx            # Brand mark & status pills
+│   │   ├── OverviewView.jsx     # Executive KPIs, Recharts & funnel
+│   │   ├── ReviewQueueView.jsx  # Human-in-the-loop escalation queue
+│   │   ├── SimulatorView.jsx    # Live payment event simulator & trace
+│   │   └── Toast.jsx            # Notifications
+│   ├── lib/                     # API client & INR/CSV helpers
+│   ├── App.jsx                  # Workspace shell & state
+│   └── styles.css               # Design tokens & responsive layout
+└── server/
+    ├── src/models/              # Transaction, RecoveryDecision, RecoveryAction, AuditLog
+    ├── src/services/            # aiService, policyEngine, recoveryService, metricsService, paymentSimulator, auditService
+    ├── src/routes/api.js        # Validated REST API routes
+    ├── src/seed/seed.js         # 110 synthetic INR records + 6 demo cases
+    └── test/                    # 19 unit tests (node --test)
+```
 
-## Architecture and limitations
+## Limitations & Production Roadmap
 
-Business rules live in services, not controllers: `aiService`, `policyEngine`, `recoveryService`, `paymentSimulator`, `metricsService`, and `auditService`. Mongoose models capture Transaction, RecoveryDecision, RecoveryAction, and AuditLog.
-
-This hackathon build uses synthetic data and a deterministic payment simulator; it does not send customer messages or call real Razorpay APIs. Production work would add Razorpay webhooks/test APIs, queue workers, RBAC, encrypted audit retention, customer consent integration, message providers, and model evaluation/monitoring.
+This project uses synthetic INR records and a deterministic simulator for safe evaluation. Moving to production would integrate Razorpay webhooks/test APIs, persistent job queues (BullMQ) for scheduled retries, RBAC authentication, encrypted audit retention, customer consent webhooks, and real WhatsApp/SMS/Email delivery providers.
