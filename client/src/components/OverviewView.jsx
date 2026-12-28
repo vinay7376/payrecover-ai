@@ -64,9 +64,18 @@ export function OverviewView({
     Recovered: r.amountRecovered,
   }));
 
+  const SHORT_ACTION_LABELS = {
+    RETRY_PAYMENT: "Retry",
+    SEND_PAYMENT_LINK: "Pay link",
+    SEND_REMINDER: "Reminder",
+    ALTERNATE_PAYMENT_METHOD: "Alt rail",
+    ESCALATE_TO_HUMAN: "Escalate",
+    STOP: "Stop",
+  };
+
   const actionData = Object.entries(summary.actionCounts || {}).map(
     ([name, count]) => ({
-      name: humanize(name).replace(" payment", ""),
+      name: SHORT_ACTION_LABELS[name] || humanize(name),
       count,
       fill:
         name === "RETRY_PAYMENT"
@@ -157,15 +166,13 @@ export function OverviewView({
             />
           </div>
           <div className="hero-meta">
-            <span>
-              <strong>{recoveryPct}%</strong> amount recovered
+            <span className="hero-stat-pill">
+              <strong>{recoveryPct}%</strong> recovered
             </span>
-            <span>·</span>
-            <span>
-              <strong>{summary.eligibleCount}</strong> eligible awaiting batch
+            <span className="hero-stat-pill">
+              <strong>{summary.eligibleCount}</strong> eligible
             </span>
-            <span>·</span>
-            <span>
+            <span className="hero-stat-pill">
               <strong>{summary.pendingReviewCount}</strong> in human review
             </span>
           </div>
@@ -341,14 +348,12 @@ export function OverviewView({
             <ResponsiveContainer width="100%" height={225}>
               <BarChart
                 data={actionData}
-                margin={{ top: 8, right: 12, left: -12, bottom: 20 }}
+                margin={{ top: 8, right: 12, left: -12, bottom: 8 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#ECEAE4" vertical={false} />
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: "#4B5563", fontSize: 10 }}
-                  angle={-15}
-                  textAnchor="end"
+                  tick={{ fill: "#4B5563", fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                 />

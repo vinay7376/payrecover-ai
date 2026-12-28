@@ -204,7 +204,7 @@ export function SimulatorView({ onSimulate, onOpenCase, busy }) {
           <div className="empty-state compact">
             <Zap size={28} className="muted-icon" />
             <h4>Ready to simulate</h4>
-            <p>Pick a preset on the left and fire an event to inspect every guardrail check.</p>
+            <p>Pick a preset and fire an event to inspect every RAG citation and guardrail check.</p>
           </div>
         ) : (
           <div className="trace-result">

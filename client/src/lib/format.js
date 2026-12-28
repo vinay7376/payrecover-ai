@@ -16,7 +16,8 @@ export const humanize = (s) =>
   String(s || "")
     .replaceAll("_", " ")
     .toLowerCase()
-    .replace(/^\w/, (c) => c.toUpperCase());
+    .replace(/^\w/, (c) => c.toUpperCase())
+    .replace(/\b(ai|rag|upi|csv|id|inr|ops)\b/gi, (m) => m.toUpperCase());
 
 export const shortTime = (iso) => {
   if (!iso) return "—";

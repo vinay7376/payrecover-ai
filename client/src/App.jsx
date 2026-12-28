@@ -63,6 +63,11 @@ export function App() {
   const [error, setError] = useState("");
   const [toast, setToast] = useState(null);
 
+  const navigate = useCallback((nextView) => {
+    setView(nextView);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
   const showToast = useCallback((message, type = "success") => {
     setToast({ message, type });
     setTimeout(() => {
@@ -236,7 +241,7 @@ export function App() {
             <button
               key={id}
               className={`nav-item ${view === id ? "active" : ""}`}
-              onClick={() => setView(id)}
+              onClick={() => navigate(id)}
             >
               <Icon size={16} />
               <span>{label}</span>
@@ -306,7 +311,7 @@ export function App() {
           {view === "overview" && (
             <OverviewView
               summary={summary}
-              onNavigate={setView}
+              onNavigate={navigate}
               onOpenCase={openCase}
               onProcessBatch={handleBatch}
               busy={busyBatch}
