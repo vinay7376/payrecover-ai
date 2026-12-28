@@ -1,5 +1,11 @@
 # PayRecover AI
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-payrecover--ai.onrender.com-0F766E?style=flat-square)](https://payrecover-ai-uee5.onrender.com)
+[![API Health](https://img.shields.io/badge/API%20Health-Online-2D4A8A?style=flat-square)](https://payrecover-ai-api.onrender.com/health)
+[![Tests](https://img.shields.io/badge/Tests-25%20passing-0F766E?style=flat-square)](#tests--build)
+
+**Live Console:** [https://payrecover-ai-uee5.onrender.com](https://payrecover-ai-uee5.onrender.com) · **API:** [https://payrecover-ai-api.onrender.com/health](https://payrecover-ai-api.onrender.com/health)
+
 **PayRecover AI** is a bounded revenue-recovery operations console built for **Razorpay AI Buildathon — Track 03**. Instead of wrapping a generic chatbot around payment errors, it implements a deterministic **Detect → Diagnose → Guardrail → Execute → Review → Audit** workflow over failed payments, abandoned checkouts, and overdue invoices.
 
 ![PayRecover AI Operations Console](docs/images/dashboard-overview.png)
