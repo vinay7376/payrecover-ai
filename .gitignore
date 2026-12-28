@@ -1,7 +1,14 @@
 node_modules/
 .pnpm-store/
 dist/
+client/dist/
 .env
+.env.local
 server/.env
 client/.env
 coverage/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

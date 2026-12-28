@@ -17,4 +17,6 @@ const schema = new mongoose.Schema(
   { timestamps: true },
 );
 
+schema.index({ transactionId: 1, executedAt: -1 });
+
 export const RecoveryAction = mongoose.model("RecoveryAction", schema);

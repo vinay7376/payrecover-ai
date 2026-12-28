@@ -41,4 +41,7 @@ const schema = new mongoose.Schema(
   { timestamps: true },
 );
 
+schema.index({ status: 1, recoveryStatus: 1, createdAt: 1 });
+schema.index({ failureReason: 1, paymentMethod: 1 });
+
 export const Transaction = mongoose.model("Transaction", schema);
