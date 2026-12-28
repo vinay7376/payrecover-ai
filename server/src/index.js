@@ -5,7 +5,19 @@ import { env } from "./config/env.js";
 import { api } from "./routes/api.js";
 
 const app = express();
-app.use(cors({ origin: env.clientOrigin }));
+const allowedOrigins = new Set([
+  env.clientOrigin,
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+]);
+app.use(
+  cors({
+    origin: (origin, cb) => {
+      if (!origin || allowedOrigins.has(origin)) return cb(null, true);
+      return cb(new Error("Origin not allowed by CORS"));
+    },
+  }),
+);
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/health", (_req, res) => {

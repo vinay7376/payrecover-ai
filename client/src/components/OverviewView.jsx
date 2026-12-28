@@ -245,6 +245,10 @@ export function OverviewView({
               <h3>Revenue by failure reason</h3>
               <p>Stacked recovered vs remaining exposure across all payment issues.</p>
             </div>
+            <div className="chart-legend">
+              <span><i style={{ background: "#0F766E" }} />Recovered</span>
+              <span><i style={{ background: "#E5E1D8" }} />At risk</span>
+            </div>
           </div>
           <div className="chart-box">
             <ResponsiveContainer width="100%" height={270}>
@@ -276,6 +280,7 @@ export function OverviewView({
                   fill="#0F766E"
                   radius={[0, 0, 0, 0]}
                   barSize={18}
+                  isAnimationActive={false}
                 />
                 <Bar
                   dataKey="At risk"
@@ -283,6 +288,7 @@ export function OverviewView({
                   fill="#E5E1D8"
                   radius={[0, 4, 4, 0]}
                   barSize={18}
+                  isAnimationActive={false}
                 />
               </BarChart>
             </ResponsiveContainer>
@@ -353,7 +359,7 @@ export function OverviewView({
                   tickLine={false}
                 />
                 <Tooltip content={<CustomTooltip />} />
-                <Bar dataKey="count" name="Actions" radius={[6, 6, 0, 0]} barSize={28}>
+                <Bar dataKey="count" name="Actions" radius={[6, 6, 0, 0]} barSize={28} isAnimationActive={false}>
                   {actionData.map((entry) => (
                     <Cell key={entry.name} fill={entry.fill} />
                   ))}

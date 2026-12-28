@@ -79,7 +79,7 @@ export function CasesView({
             <Search size={15} />
             <input
               type="text"
-              placeholder="Search by txn ID, customer, name, or failure reason…"
+              placeholder="Search ID, customer, or reason…"
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);

@@ -639,6 +639,28 @@ code {
   grid-template-columns: 1fr 1fr;
 }
 
+.chart-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chart-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
 .chart-box {
   width: 100%;
 }
@@ -814,16 +836,26 @@ code {
   transition: all 0.14s ease;
 }
 
-.demo-chip:hover {
+.demo-chip:hover,
+.demo-chip:focus-visible {
   background: #141619;
   color: #ffffff;
   border-color: #141619;
+  outline: none;
 }
 
 .demo-chip.subtle {
   background: var(--surface-subtle);
   border-color: var(--border);
   font-size: 11px;
+  color: var(--ink);
+}
+
+.demo-chip.subtle:hover,
+.demo-chip.subtle:focus-visible {
+  background: #141619;
+  color: #ffffff;
+  border-color: #141619;
 }
 
 /* Toolbars & Filters */
@@ -924,8 +956,8 @@ select:focus,
 
 .data-table th {
   text-align: left;
-  padding: 12px 16px;
-  font-size: 11px;
+  padding: 11px 12px;
+  font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -950,7 +982,7 @@ select:focus,
 }
 
 .data-table td {
-  padding: 13px 16px;
+  padding: 11px 12px;
   border-bottom: 1px solid #f1efe9;
   color: var(--ink-muted);
   vertical-align: middle;
@@ -1204,8 +1236,14 @@ select:focus,
 
 .queue-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.queue-actions .btn {
+  padding: 8px 10px;
+  font-size: 12px;
+  gap: 5px;
 }
 
 /* Policy banner */
